@@ -3,6 +3,7 @@
 const { readData } = require('./store');
 const { today, isDate, formatDate } = require('./dates');
 const { timeRange } = require('./time');
+const { book } = require('./booking');
 
 const USAGE = [
   'Cách dùng:',
@@ -41,6 +42,10 @@ function run(params) {
   const [command, ...args] = params;
   if (command === 'rooms') return success(readData('rooms').map(formatRoom));
   if (command === 'schedule') return schedule(args[0]);
+  if (command === 'book') {
+    const result = book(args);
+    return result.error ? failure(result.error) : success([result.message]);
+  }
   return { code: 1, errors: USAGE };
 }
 
