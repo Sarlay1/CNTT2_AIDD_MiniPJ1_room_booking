@@ -64,4 +64,19 @@ function book(args) {
   return { message: `Đã đặt ${code}: ${room.code} ${room.name}, ${formatDate(date)} ${timeRange(slot)}, ${slot.people} người` };
 }
 
-module.exports = { book };
+function cancel(rawCode) {
+  if (rawCode === undefined) return { error: 'Cách dùng: node src/app.js cancel <mã đặt>' };
+  const code = normalizeCode(rawCode);
+  const bookings = readData('bookings');
+  const index = bookings.findIndex(b => b.code === code);
+  if (index === -1) return { error: `Không có lịch đặt ${rawCode.trim()}` };
+  const booking = bookings[index];
+  if (booking.date < today()) {
+    return { error: `Không hủy được lịch đã qua: ${booking.code}` };
+  }
+  bookings.splice(index, 1);
+  writeData('bookings', bookings);
+  return { message: `Đã hủy ${booking.code}` };
+}
+
+module.exports = { book, cancel };
