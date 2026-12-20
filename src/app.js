@@ -1,6 +1,8 @@
 // Đặt lịch phòng họp tầng 3. Chạy: node src/app.js <lệnh> [tham số]
 // Hợp đồng các lệnh (kết quả in ra, câu lỗi, mã thoát): docs/contract.md.
 const { readData } = require('./store');
+const { today, isDate, formatDate } = require('./dates');
+const { timeRange } = require('./time');
 
 const USAGE = [
   'Cách dùng:',
@@ -22,9 +24,23 @@ function formatRoom(room) {
   return `${room.code} | ${room.name} | ${room.seats} chỗ`;
 }
 
+function schedule(date = today()) {
+  if (!isDate(date)) return failure(`Ngày không hợp lệ: ${date}`);
+  const bookings = readData('bookings')
+    .filter(b => b.date === date)
+    .sort((a, b) => a.start.localeCompare(b.start) || a.room.localeCompare(b.room));
+  if (!bookings.length) return success([`Ngày ${formatDate(date)} không có lịch đặt`]);
+
+  const names = new Map(readData('rooms').map(room => [room.code, room.name]));
+  return success(bookings.map(b =>
+    `${b.code} | ${b.room} ${names.get(b.room)} | ${timeRange(b)} | ${b.booked_by} | ${b.people} người`
+  ));
+}
+
 function run(params) {
-  const [command] = params;
+  const [command, ...args] = params;
   if (command === 'rooms') return success(readData('rooms').map(formatRoom));
+  if (command === 'schedule') return schedule(args[0]);
   return { code: 1, errors: USAGE };
 }
 
