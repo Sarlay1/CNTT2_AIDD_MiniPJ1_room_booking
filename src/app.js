@@ -3,7 +3,7 @@
 const { readData } = require('./store');
 const { today, isDate, formatDate } = require('./dates');
 const { timeRange } = require('./time');
-const { book, cancel } = require('./booking');
+const { book, cancel, available } = require('./booking');
 
 const USAGE = [
   'Cách dùng:',
@@ -11,6 +11,7 @@ const USAGE = [
   '  node src/app.js schedule [YYYY-MM-DD]                                           lịch đặt của một ngày',
   '  node src/app.js book <mã phòng> <ngày> <giờ> <số phút> <số người> <người đặt>   đặt phòng',
   '  node src/app.js cancel <mã đặt>                                                 hủy một lịch đặt',
+  '  node src/app.js available <ngày> <giờ> <số phút> [số người]                     tìm phòng trống',
 ];
 
 function success(lines) {
@@ -42,6 +43,11 @@ function run(params) {
   const [command, ...args] = params;
   if (command === 'rooms') return success(readData('rooms').map(formatRoom));
   if (command === 'schedule') return schedule(args[0]);
+  if (command === 'available') {
+    const { error, rooms } = available(args);
+    if (error) return failure(error);
+    return success(rooms.length ? rooms.map(formatRoom) : ['Không còn phòng trống']);
+  }
   if (command === 'book' || command === 'cancel') {
     const result = command === 'book' ? book(args) : cancel(args[0]);
     return result.error ? failure(result.error) : success([result.message]);

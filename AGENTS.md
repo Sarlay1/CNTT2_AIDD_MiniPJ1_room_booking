@@ -8,6 +8,7 @@
 - `node scripts/try.js schedule 2026-12-21` xem lịch trong ngày.
 - `node scripts/try.js book R302 2026-12-21 10:30 60 5 Hà` thử đặt phòng ngay sau một cuộc họp.
 - `node scripts/try.js cancel D005` thử hủy lịch.
+- `node scripts/try.js available 2026-12-21 10:30 60 5` tìm phòng trống đủ chỗ cho 5 người trong một giờ.
 
 ## Cấu trúc thư mục
 

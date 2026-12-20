@@ -79,4 +79,16 @@ function cancel(rawCode) {
   return { message: `Đã hủy ${booking.code}` };
 }
 
-module.exports = { book, cancel };
+function available(args) {
+  if (args.length < 3 || args.length > 4) {
+    return { error: 'Cách dùng: node src/app.js available <ngày> <giờ> <số phút> [số người]' };
+  }
+  const [date, start, duration, count = '1'] = args;
+  const slot = checkSlot(date, start, duration, count);
+  if (slot.error) return slot;
+  const busy = new Set(readData('bookings').filter(b => conflicts(b, slot)).map(b => b.room));
+  const rooms = readData('rooms').filter(room => room.seats >= slot.people && !busy.has(room.code));
+  return { rooms };
+}
+
+module.exports = { book, cancel, available };
